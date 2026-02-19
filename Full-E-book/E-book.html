@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accessible E-Book Reader</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles/styles.css">
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    
+    <div class="container">
+        <header role="banner">
+            <div class="book-cover">
+                <img src="https://image.qwenlm.ai/public_source/f50f1679-ab82-4df3-9d13-ee75df2fdc5d/12ccb35ba-189c-41ee-bc40-f381e84ce75f.png" alt="Book cover showing an open book with high contrast text for accessible reading">
+            </div>
+            <h1>Accessible E-Book Reader</h1>
+            <p>Designed for blind and visually impaired readers</p>
+        </header>
+
+        <main id="main-content" role="main">
+            <section class="controls" aria-label="Reading Controls">
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label for="voiceSelect">Voice Selection</label>
+                        <select id="voiceSelect" aria-describedby="voiceDesc">
+                            <option value="">Loading voices...</option>
+                        </select>
+                        <span id="voiceDesc" class="visually-hidden">Select the voice for text-to-speech</span>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="speedRange">Reading Speed: <span id="speedValue">1.0</span>x</label>
+                        <input type="range" id="speedRange" min="0.5" max="2" step="0.1" value="1.0" aria-describedby="speedDesc">
+                        <span id="speedDesc" class="visually-hidden">Adjust reading speed from 0.5 to 2 times normal speed</span>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="fontSizeRange">Text Size: <span id="fontSizeValue">1.5</span>rem</label>
+                        <input type="range" id="fontSizeRange" min="1" max="3" step="0.1" value="1.5" aria-describedby="fontSizeDesc">
+                        <span id="fontSizeDesc" class="visually-hidden">Adjust text size from 1 to 3 rem</span>
+                    </div>
+
+                    <div class="control-group">
+                        <label>Contrast Mode</label>
+                        <div class="button-row" style="margin-top: 0;">
+                            <button id="contrastNormal" aria-pressed="true" onclick="setContrast('normal')">Normal</button>
+                            <button id="contrastHigh" aria-pressed="false" onclick="setContrast('high')">High</button>
+                            <button id="contrastYellow" aria-pressed="false" onclick="setContrast('yellow')">Yellow</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="button-row">
+                    <button id="playPauseBtn" class="primary" onclick="toggleSpeech()" aria-pressed="false">
+                        <span id="playPauseText">▶ Play</span>
+                    </button>
+                    <button onclick="stopSpeech()">⏹ Stop</button>
+                    <button onclick="previousPage()">◀ Previous Page</button>
+                    <button onclick="nextPage()">Next Page ▶</button>
+                    <button onclick="addBookmark()">🔖 Add Bookmark</button>
+                    <button onclick="showBookmarks()">📑 Bookmarks</button>
+                </div>
+            </section>
+
+            <div class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Reading progress">
+                <div class="progress-fill" id="progressFill" style="width: 0%;">0%</div>
+            </div>
+
+            <section class="reader-area" aria-label="Book Content" id="readerArea">
+                <h2 class="chapter-title" id="chapterTitle">Chapter 1: Welcome</h2>
+                <div class="content" id="content">
+                    <p>Welcome to the Accessible E-Book Reader. This application is designed specifically for blind and visually impaired readers, providing a seamless reading experience with text-to-speech technology.</p>
+                    
+                    <img src="https://image.qwenlm.ai/public_source/f50f1679-ab82-4df3-9d13-ee75df2fdc5d/10936077c-2179-46a6-a7d0-c93f1dbc0db6.png" alt="Illustration of a person reading a book with assistive technology on a tablet">
+                    
+                    <p>You can navigate through this book using keyboard shortcuts, voice commands, or the large, easy-to-press buttons on the screen. The text-to-speech feature will read the content aloud to you at your preferred speed.</p>
+                    
+                    <p>This reader supports multiple contrast modes to accommodate different visual needs. You can switch between normal, high contrast, and yellow-on-black modes for optimal readability.</p>
+                    
+                    <p>Use the controls above to adjust the reading speed, select different voices, and change the text size to your comfort level. Bookmarks can be added at any point to help you return to important sections later.</p>
+                </div>
+            </section>
+
+            <nav class="navigation" aria-label="Page Navigation">
+                <div class="nav-buttons">
+                    <button onclick="firstPage()">⏮ First</button>
+                    <button onclick="previousPage()">◀ Previous</button>
+                    <button onclick="nextPage()">Next ▶</button>
+                    <button onclick="lastPage()">Last ⏭</button>
+                </div>
+                <div class="page-indicator" aria-live="polite">
+                    Page <span id="currentPage">1</span> of <span id="totalPages">5</span>
+                </div>
+            </nav>
+
+            <section class="bookmarks" aria-label="Bookmarks" id="bookmarksSection" style="display: none;">
+                <h2>Your Bookmarks</h2>
+                <ul class="bookmark-list" id="bookmarkList">
+                    <li class="bookmark-item">
+                        <span>No bookmarks yet. Add bookmarks to save your place!</span>
+                    </li>
+                </ul>
+            </section>
+
+            <section class="keyboard-hints" aria-label="Keyboard Shortcuts">
+                <h3>Keyboard Shortcuts</h3>
+                <ul>
+                    <li><kbd>Space</kbd> - Play/Pause speech</li>
+                    <li><kbd>Left Arrow</kbd> - Previous page</li>
+                    <li><kbd>Right Arrow</kbd> - Next page</li>
+                    <li><kbd>Home</kbd> - First page</li>
+                    <li><kbd>End</kbd> - Last page</li>
+                    <li><kbd>B</kbd> - Add bookmark</li>
+                    <li><kbd>M</kbd> - Show bookmarks</li>
+                    <li><kbd>H</kbd> - Toggle high contrast</li>
+                    <li><kbd>?</kbd> - Show this help</li>
+                </ul>
+            </section>
+        </main>
+    </div>
+
+    <div class="status-bar" id="statusBar" role="status" aria-live="polite">
+        Ready to read. Press Play to start.
+    </div>
+    <script src="scripts/script.js"></script>
+</body>
+</html>
